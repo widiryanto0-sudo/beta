@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InJourney Layover Loop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center text-slate-800 sm:p-4">
+
+<div class="relative flex min-h-screen w-full max-w-md flex-col overflow-hidden bg-slate-50 shadow-2xl sm:min-h-[830px] sm:max-h-[860px] sm:rounded-[36px] sm:border-[8px] sm:border-slate-800">
+  <header class="z-20 shrink-0 rounded-b-3xl bg-gradient-to-br from-[#0F294A] via-[#133863] to-teal-700 px-5 pb-4 pt-4 text-white shadow-lg">
+    <div class="mb-3 flex items-center justify-between">
+      <div>
+        <span class="rounded-full border border-teal-300/30 bg-teal-400/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-200">InJourney Group</span>
+        <h1 class="mt-1 text-xl font-extrabold tracking-tight">LAYOVER <span class="text-teal-300">LOOP</span></h1>
+      </div>
+      <button onclick="openModal('scanModal')" class="rounded-2xl border border-white/20 bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">▦ Scan Lokasi</button>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-white/10 p-2.5">
+      <div class="min-w-0">
+        <p class="text-[10px] font-semibold uppercase text-slate-300">Bandara Keberangkatan / Transit</p>
+        <select id="airportSelect" onchange="changeAirport()" class="w-full cursor-pointer bg-transparent text-xs font-bold text-white focus:outline-none">
+          <option value="CGK" class="text-slate-900">CGK — Soekarno-Hatta (Terminal 3)</option>
+          <option value="DPS" class="text-slate-900">DPS — I Gusti Ngurah Rai</option>
+          <option value="YIA" class="text-slate-900">YIA — Yogyakarta International</option>
+          <option value="SUB" class="text-slate-900">SUB — Juanda Surabaya (T1)</option>
+        </select>
+      </div>
+      <span class="shrink-0 rounded-lg bg-slate-900/40 px-2 py-1 font-mono text-[10px] text-teal-200">LIVE SYNC</span>
+    </div>
+
+    <div class="mt-3 rounded-2xl border border-white/15 bg-slate-900/45 p-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="flightBadge" class="rounded-md bg-teal-500 px-2 py-0.5 text-xs font-extrabold text-slate-950">IP 104 • PELITA AIR</span>
+            <span id="gateBadge" class="text-xs font-bold text-amber-300">GATE 14</span>
+          </div>
+          <p id="boardingText" class="mt-1 text-[11px] text-slate-200">STD 16:30 • Sisa waktu 130 menit</p>
+        </div>
+        <div class="text-right">
+          <span id="countdown" class="font-mono text-sm font-extrabold text-teal-300">02:10:00</span>
+          <p class="text-[9px] uppercase tracking-wider text-slate-300">Countdown</p>
+        </div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 text-[10px]">
+        <span class="text-slate-300">Pengingat:</span>
+        <div class="flex gap-1">
+          <span class="rounded bg-white/10 px-1.5 py-0.5 text-slate-300">240m</span>
+          <span id="pill120" class="rounded border border-teal-400/40 bg-teal-500/30 px-1.5 py-0.5 font-bold text-teal-200">120m</span>
+          <span class="rounded bg-white/10 px-1.5 py-0.5 text-slate-300">60m</span>
+          <span class="rounded bg-white/10 px-1.5 py-0.5 text-slate-300">BOARDING</span>
+        </div>
+        <button onclick="simulateCall()" class="font-bold text-amber-300 hover:underline">Simulasi Call</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="callBanner" class="hidden items-center justify-between bg-amber-400 px-4 py-2.5 text-slate-950">
+    <div>
+      <p class="text-xs font-extrabold">📢 CALL BOARDING — <span id="callFlight">IP 104</span></p>
+      <p class="text-[11px]">Silakan menuju <strong id="callGate">Gate 14</strong>.</p>
+    </div>
+    <button onclick="document.getElementById('callBanner').classList.add('hidden')" class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white">OK</button>
+  </div>
+
+  <main class="no-scrollbar flex-1 space-y-4 overflow-y-auto px-4 pb-24 pt-4">
+    <section id="journeyTab" class="space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">① Cek Check-In Counter</h2>
+          <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">● INFO DEMO</span>
+        </div>
+        <label class="mb-1 block text-[11px] font-semibold text-slate-500">Maskapai</label>
+        <select id="airlineSelect" onchange="updateAirline()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold">
+          <option value="IP">Pelita Air (IP) — Domestik</option>
+          <option value="GA">Garuda Indonesia (GA) — Domestik & Internasional</option>
+          <option value="QG">Citilink (QG) — Domestik</option>
+          <option value="TR">Scoot (TR) — Internasional</option>
+          <option value="6E">IndiGo (6E) — Internasional</option>
+        </select>
+        <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <p class="text-[10px] font-semibold uppercase text-slate-400">Posisi Check-In Counter</p>
+          <p id="counterLocation" class="text-sm font-extrabold text-[#0F294A]">Island D • Counter D01 – D12</p>
+          <p id="counterNote" class="mt-0.5 text-[11px] text-slate-600">Jarak ±80m dari pintu masuk Lobby Timur.</p>
+          <div class="mt-3 rounded-xl bg-slate-900 p-3 text-white">
+            <div class="flex justify-between font-mono text-[10px]">
+              <span id="camId" class="text-teal-300">CAM-T3-ISLAND-D04</span>
+              <span class="text-red-300">● SIMULASI KERAMAIAN</span>
+            </div>
+            <div class="my-2 flex h-8 items-end justify-center gap-1" id="crowdBars"></div>
+            <div class="flex justify-between text-[10px] text-slate-300">
+              <span id="crowdCount">Antrean: 14 penumpang</span><span>6 counter aktif</span>
+            </div>
+          </div>
+          <p class="mt-2 text-[9px] text-slate-400">Informasi check-in dan keramaian pada demo ini hanya contoh.</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 class="mb-3 text-sm font-extrabold">② Sinkronkan Penerbangan</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block text-[10px] font-bold uppercase text-slate-500">Nomor Penerbangan</label>
+            <input id="flightInput" value="IP 104" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold uppercase">
+          </div>
+          <div>
+            <label class="mb-1 block text-[10px] font-bold uppercase text-slate-500">Sisa Waktu</label>
+            <select id="minutesSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold">
+              <option value="240">18:20 WIB (240 menit)</option>
+              <option value="130" selected>16:30 WIB (130 menit)</option>
+              <option value="75">15:35 WIB (75 menit)</option>
+              <option value="35">14:55 WIB (35 menit)</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="syncFlight()" class="mt-3 w-full rounded-xl bg-[#0F294A] py-2.5 text-xs font-bold text-white hover:bg-[#173b69]">Tampilkan Posisi Gate, Peta & Pengingat →</button>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="mb-2 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold">③ Peta Layanan Terminal</h2>
+            <p class="text-[11px] text-slate-500">Pilih layanan untuk melihat rekomendasi</p>
+          </div>
+          <span id="walkBadge" class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800">🚶 6 mnt ke Gate 14</span>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2">
+          <svg viewBox="0 0 360 210" class="w-full">
+            <rect x="15" y="20" width="330" height="44" rx="10" fill="#cbd5e1"/>
+            <text x="180" y="37" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">BOARDING GATES CONCOURSE</text>
+            <rect x="28" y="45" width="44" height="14" rx="4" fill="#94a3b8"/>
+            <text x="50" y="55" text-anchor="middle" font-size="8" fill="white">GATE 12</text>
+            <rect x="153" y="43" width="56" height="17" rx="5" fill="#d97706"/>
+            <text id="mapGate" x="181" y="54.5" text-anchor="middle" font-size="8" font-weight="800" fill="white">★ GATE 14</text>
+            <rect x="285" y="45" width="44" height="14" rx="4" fill="#94a3b8"/>
+            <text x="307" y="55" text-anchor="middle" font-size="8" fill="white">GATE 16</text>
+            <rect x="40" y="74" width="280" height="78" rx="14" fill="#e2e8f0" stroke="#cbd5e1"/>
+            <text x="180" y="88" text-anchor="middle" font-size="7.5" font-weight="800" fill="#475569">ZONA LAYANAN TERPADU</text>
+            <path d="M180 144 L180 112 L181 62" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+            <g onclick="selectCategory('food')" class="cursor-pointer"><circle cx="88" cy="112" r="14" fill="#f97316"/><text x="88" y="116" text-anchor="middle" font-size="11">☕</text><text x="88" y="136" text-anchor="middle" font-size="7.5" font-weight="800">Food</text></g>
+            <g onclick="selectCategory('shop')" class="cursor-pointer"><circle cx="146" cy="112" r="14" fill="#ec4899"/><text x="146" y="116" text-anchor="middle" font-size="11">🛍️</text><text x="146" y="136" text-anchor="middle" font-size="7.5" font-weight="800">Shop</text></g>
+            <g onclick="selectCategory('lounge')" class="cursor-pointer"><circle cx="215" cy="112" r="14" fill="#0d9488"/><text x="215" y="116" text-anchor="middle" font-size="11">🛋️</text><text x="215" y="136" text-anchor="middle" font-size="7.5" font-weight="800">Lounge</text></g>
+            <g onclick="selectCategory('hotel')" class="cursor-pointer"><circle cx="274" cy="112" r="14" fill="#6366f1"/><text x="274" y="116" text-anchor="middle" font-size="11">🏨</text><text x="274" y="136" text-anchor="middle" font-size="7.5" font-weight="800">Hotel</text></g>
+            <circle cx="180" cy="145" r="7" fill="#2563eb" stroke="white" stroke-width="2"/>
+            <text x="180" y="162" text-anchor="middle" font-size="7" font-weight="800" fill="#1d4ed8">📍 POSISI ANDA</text>
+            <rect x="65" y="174" width="230" height="22" rx="7" fill="#0F294A"/>
+            <text x="180" y="188" text-anchor="middle" font-size="8" fill="#e2e8f0">CHECK-IN & SECURITY</text>
+          </svg>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50 p-2.5">
+          <div><p id="pinTag" class="text-[10px] font-bold uppercase text-teal-800">Semua layanan tersedia</p><p id="pinTitle" class="text-xs font-extrabold">Pesan sekarang, ambil tanpa antre</p></div>
+          <button onclick="showTab('catalog')" class="shrink-0 rounded-lg bg-teal-600 px-3 py-1.5 text-[11px] font-bold text-white">Pesan</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogTab" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div><h2 class="text-sm font-extrabold">Rekomendasi InJourney</h2><p id="catalogAdvice" class="text-[11px] font-semibold text-teal-700">Pilih layanan untuk perjalanan Anda</p></div>
+          <span class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">QR PICK-UP</span>
+        </div>
+        <div class="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
+          <button data-filter="all" onclick="filterCatalog('all')" class="cat-btn shrink-0 rounded-xl bg-[#0F294A] px-3 py-1.5 text-xs font-bold text-white">Semua</button>
+          <button data-filter="food" onclick="filterCatalog('food')" class="cat-btn shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold">☕ Food</button>
+          <button data-filter="shop" onclick="filterCatalog('shop')" class="cat-btn shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold">🛍️ Shop Local</button>
+          <button data-filter="lounge" onclick="filterCatalog('lounge')" class="cat-btn shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold">🛋️ Lounge</button>
+          <button data-filter="hotel" onclick="filterCatalog('hotel')" class="cat-btn shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold">🏨 Hotel</button>
+        </div>
+      </div>
+      <div id="products" class="space-y-3"></div>
+    </section>
+
+    <section id="ordersTab" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div><h2 class="text-sm font-extrabold">Pesanan Saya</h2><p class="text-[11px] text-slate-500">QR pickup dan status pesanan</p></div>
+          <button onclick="showTab('catalog')" class="rounded-lg bg-teal-600 px-3 py-2 text-[11px] font-bold text-white">+ Pesan</button>
+        </div>
+      </div>
+      <div id="orderList" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <nav class="absolute bottom-0 z-10 grid w-full grid-cols-3 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur">
+    <button onclick="showTab('journey')" data-tab="journey" class="nav-btn rounded-xl py-2 text-[11px] font-bold text-teal-700">✈️<br>Perjalanan</button>
+    <button onclick="showTab('catalog')" data-tab="catalog" class="nav-btn rounded-xl py-2 text-[11px] font-bold text-slate-500">🛍️<br>Layanan</button>
+    <button onclick="showTab('orders')" data-tab="orders" class="nav-btn rounded-xl py-2 text-[11px] font-bold text-slate-500">🎟️<br>Pesanan</button>
+  </nav>
+</div>
+
+<div id="scanModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-5">
+  <div class="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-2xl">
+    <div class="mb-3 flex items-center justify-between"><h3 class="font-extrabold">Scan QR Lokasi</h3><button onclick="closeModal('scanModal')" class="text-xl text-slate-400">×</button></div>
+    <div class="mx-auto my-5 flex h-44 w-44 items-center justify-center rounded-2xl border-4 border-dashed border-teal-500 bg-slate-50 text-6xl">▦</div>
+    <p class="text-sm font-bold">Simulasi pemindaian lokasi</p>
+    <p class="mt-1 text-xs text-slate-500">Fitur kamera belum terhubung pada demo ini.</p>
+    <button onclick="simulateScan()" class="mt-4 w-full rounded-xl bg-teal-600 py-3 text-sm font-bold text-white">Gunakan lokasi demo</button>
+  </div>
+</div>
+
+<div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-5">
+  <div class="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-2xl">
+    <div class="mb-3 flex items-center justify-between"><h3 class="font-extrabold">QR Pickup</h3><button onclick="closeModal('qrModal')" class="text-xl text-slate-400">×</button></div>
+    <div class="mx-auto my-4 grid h-44 w-44 place-items-center rounded-2xl border-8 border-slate-900 bg-white text-6xl">▦</div>
+    <p id="qrOrderName" class="font-extrabold">Pesanan</p>
+    <p id="qrCode" class="mt-1 font-mono text-xs text-slate-500">LL-DEMO</p>
+    <p class="mt-3 text-[10px] text-slate-400">QR ini kode simulasi, bukan kode pembayaran/pickup aktif.</p>
+    <button onclick="closeModal('qrModal')" class="mt-4 w-full rounded-xl bg-[#0F294A] py-3 text-sm font-bold text-white">Selesai</button>
+  </div>
+</div>
+
+<script>
+  const products = [
+    { id: 1, category: 'food', icon: '☕', name: 'Kopi Nusantara', place: 'Kopi Tuku • Area keberangkatan', price: 38000, detail: 'Es kopi susu gula aren', eta: 'Siap ±8 menit' },
+    { id: 2, category: 'food', icon: '🍱', name: 'Paket Nasi Ayam', place: 'Dapur Indonesia • Food Court', price: 65000, detail: 'Menu praktis untuk perjalanan', eta: 'Siap ±12 menit' },
+    { id: 3, category: 'shop', icon: '🎁', name: 'Paket Oleh-Oleh', place: 'Pasar Nusantara • Terminal 3', price: 95000, detail: 'Pilihan produk lokal Indonesia', eta: 'Pickup ±10 menit' },
+    { id: 4, category: 'lounge', icon: '🛋️', name: 'Akses Lounge 2 Jam', place: 'Lounge InJourney • Concourse', price: 250000, detail: 'Tempat istirahat sebelum penerbangan', eta: 'Akses langsung' },
+    { id: 5, category: 'hotel', icon: '🏨', name: 'Airport Rest Pod', place: 'Transit Hotel • Area terminal', price: 180000, detail: 'Istirahat singkat di dekat gate', eta: 'Konfirmasi instan' }
+  ];
+
+  let remaining = 130 * 60;
+  let orders = [];
+  let activeFilter = 'all';
+  const rupiah = value => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
+
+  function renderCrowd() {
+    const bars = document.getElementById('crowdBars');
+    bars.innerHTML = Array.from({ length: 18 }, (_, i) =>
+      `<span class="w-2 rounded-t bg-teal-400/80" style="height:${12 + ((i * 17 + 13) % 25)}px"></span>`
+    ).join('');
+  }
+
+  function changeAirport() {
+    const airport = document.getElementById('airportSelect').value;
+    const terminals = { CGK: 'T3', DPS: 'DPS', YIA: 'YIA', SUB: 'T1' };
+    document.getElementById('camId').textContent = `CAM-${terminals[airport]}-ISLAND-D04`;
+    document.getElementById('qrBadge')?.textContent;
+    document.getElementById('crowdCount').textContent = 'Antrean: 14 penumpang (contoh)';
+  }
+
+  function updateAirline() {
+    const airline = document.getElementById('airlineSelect').value;
+    const counters = {
+      IP: ['Island D • Counter D01 – D12', 'Jarak ±80m dari pintu masuk Lobby Timur.'],
+      GA: ['Island C • Counter C01 – C16', 'Jarak ±100m dari pintu masuk Lobby Timur.'],
+      QG: ['Island E • Counter E01 – E10', 'Jarak ±120m dari pintu masuk Lobby Timur.'],
+      TR: ['Island A • Counter A01 – A08', 'Counter internasional • ikuti petunjuk bandara.'],
+      '6E': ['Island B • Counter B01 – B08', 'Counter internasional • ikuti petunjuk bandara.']
+    };
+    document.getElementById('counterLocation').textContent = counters[airline][0];
+    document.getElementById('counterNote').textContent = counters[airline][1];
+    document.getElementById('camId').textContent = `CAM-${document.getElementById('airportSelect').value}-ISLAND-${airline}`;
+  }
+
+  function syncFlight() {
+    const flight = document.getElementById('flightInput').value.trim().toUpperCase() || 'IP 104';
+    const minutes = Number(document.getElementById('minutesSelect').value);
+    remaining = minutes * 60;
+    document.getElementById('flightBadge').textContent = `${flight} • PENERBANGAN`;
+    document.getElementById('boardingText').textContent = `STD disinkronkan • Sisa waktu ${minutes} menit`;
+    document.getElementById('callFlight').textContent = flight;
+    document.getElementById('walkBadge').textContent = '🚶 6 mnt ke Gate 14';
+    document.getElementById('catalogAdvice').textContent = `Sisa waktu ${minutes} mnt — pilih layanan yang sesuai`;
+    document.getElementById('callBanner').classList.add('hidden');
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    const h = Math.floor(remaining / 3600);
+    const m = Math.floor((remaining % 3600) / 60);
+    const s = remaining % 60;
+    document.getElementById('countdown').textContent =
+      `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (remaining > 0) remaining--;
+  }
+
+  function simulateCall() {
+    document.getElementById('callBanner').classList.remove('hidden');
+    document.getElementById('callBanner').classList.add('flex');
+    document.getElementById('callGate').textContent = document.getElementById('gateBadge').textContent.replace('GATE ', 'Gate ');
+  }
+
+  function showTab(tab) {
+    ['journey', 'catalog', 'orders'].forEach(name => {
+      document.getElementById(`${name}Tab`).classList.toggle('hidden', name !== tab);
+      const button = document.querySelector(`[data-tab="${name}"]`);
+      button.classList.toggle('text-teal-700', name === tab);
+      button.classList.toggle('text-slate-500', name !== tab);
+    });
+    if (tab === 'catalog') renderProducts();
+    if (tab === 'orders') renderOrders();
+  }
+
+  function selectCategory(category) {
+    activeFilter = category;
+    showTab('catalog');
+    filterCatalog(category);
+    const labels = { food: 'Food & Drink', shop: 'Shop Local', lounge: 'Rest & Lounge', hotel: 'Hotel & Stay' };
+    document.getElementById('pinTag').textContent = labels[category];
+    document.getElementById('pinTitle').textContent = 'Lihat rekomendasi dan pesan layanan';
+  }
+
+  function filterCatalog(category) {
+    activeFilter = category;
+    document.querySelectorAll('.cat-btn').forEach(button => {
+      const active = button.dataset.filter === category;
+      button.classList.toggle('bg-[#0F294A]', active);
+      button.classList.toggle('text-white', active);
+      button.classList.toggle('bg-slate-100', !active);
+      button.classList.toggle('text-slate-700', !active);
+    });
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const list = products.filter(item => activeFilter === 'all' || item.category === activeFilter);
+    document.getElementById('products').innerHTML = list.map(item => `
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex gap-3">
+          <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-slate-100 text-3xl">${item.icon}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-extrabold">${item.name}</h3><span class="whitespace-nowrap text-xs font-extrabold text-teal-700">${rupiah(item.price)}</span></div>
+            <p class="mt-0.5 text-[10px] font-semibold text-slate-500">${item.place}</p>
+            <p class="mt-1 text-[11px] text-slate-600">${item.detail} • ${item.eta}</p>
+          </div>
+        </div>
+        <button onclick="placeOrder(${item.id})" class="mt-3 w-full rounded-xl bg-[#0F294A] py-2.5 text-xs font-bold text-white hover:bg-teal-700">Pesan & dapatkan QR</button>
+      </article>
+    `).join('');
+  }
+
+  function placeOrder(id) {
+    const item = products.find(product => product.id === id);
+    const code = `LL-${Date.now().toString().slice(-6)}`;
+    orders.unshift({ ...item, code, status: 'Siap diproses' });
+    document.getElementById('qrOrderName').textContent = item.name;
+    document.getElementById('qrCode').textContent = code;
+    openModal('qrModal');
+  }
+
+  function renderOrders() {
+    const list = document.getElementById('orderList');
+    if (!orders.length) {
+      list.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center"><div class="text-4xl">🎟️</div><p class="mt-2 text-sm font-bold">Belum ada pesanan</p><p class="mt-1 text-xs text-slate-500">Pesanan Anda akan tampil di sini.</p></div>';
+      return;
+    }
+    list.innerHTML = orders.map((order, index) => `
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-extrabold">${order.icon} ${order.name}</p><p class="mt-1 text-[11px] text-slate-500">${order.place}</p></div><span class="rounded-lg bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">${order.status}</span></div>
+        <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span class="font-mono text-[10px] text-slate-500">${order.code}</span><button onclick="showQr(${index})" class="rounded-lg bg-teal-600 px-3 py-2 text-[11px] font-bold text-white">Lihat QR</button></div>
+      </article>
+    `).join('');
+  }
+
+  function showQr(index) {
+    const order = orders[index];
+    document.getElementById('qrOrderName').textContent = order.name;
+    document.getElementById('qrCode').textContent = order.code;
+    openModal('qrModal');
+  }
+
+  function simulateScan() {
+    closeModal('scanModal');
+    document.getElementById('pinTag').textContent = 'Lokasi demo terdeteksi';
+    document.getElementById('pinTitle').textContent = `${document.getElementById('airportSelect').value} • Area keberangkatan`;
+    alert('Lokasi demo berhasil dipilih. Informasi ini bukan hasil pemindaian QR kamera.');
+  }
+
+  function openModal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeModal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  renderCrowd();
+  renderProducts();
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
